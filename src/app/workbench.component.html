@@ -1,0 +1,162 @@
+<header class="top">
+  <h1>Expert workbench</h1>
+
+  <nav class="modes" aria-label="Task">
+    @for (tab of tabs; track tab[0]) {
+      <button
+        [id]="'m-' + tab[0]"
+        [routerLink]="['/', tab[0]]"
+        [attr.aria-current]="mode() === tab[0] ? 'page' : null"
+      >
+        {{ tab[1] }}
+      </button>
+    }
+  </nav>
+
+  @if (needsPoint()) {
+    <div class="acts">
+      <label
+        >Start from
+        <select id="preset" #preset (change)="experiment.selectPreset(+preset.value)">
+          @for (entry of presets; track entry[0]) {
+            <option [value]="$index" [selected]="experiment.preset() === $index">
+              {{ entry[0] }}
+            </option>
+          }
+        </select></label
+      >
+
+      <button id="undo" (click)="experiment.undo()" [disabled]="!experiment.canUndo()">Undo</button>
+
+      <button id="copy" (click)="copy()" [disabled]="!canExport()">Copy setup</button>
+
+      <button
+        id="save-session"
+        (click)="saveExperiment()"
+        [disabled]="!canExport()"
+        title="Includes your inputs, plots and any imported time series"
+      >
+        Save JSON
+      </button>
+
+      <button (click)="file.click()">Open JSON</button>
+
+      <input
+        #file
+        hidden
+        id="open-session"
+        type="file"
+        accept=".json,application/json"
+        (change)="load(file.files?.[0]); file.value = ''"
+      />
+
+      @if (workspace()) {
+        <button
+          id="csv"
+          (click)="saveCSV()"
+          [disabled]="!exportViews().length"
+          [title]="
+            mode() === 'predict'
+              ? 'Download the four plots once all calculations finish'
+              : 'Load a time series to export calculated extinction'
+          "
+        >
+          Save CSV
+        </button>
+      }
+    </div>
+  }
+</header>
+
+@if (feedback()) {
+  <p role="status" class="feedback">{{ feedback() }}</p>
+}
+
+@if (experiment.storageWarning()) {
+  <p class="notice">
+    Browser storage is unavailable or full. Save a JSON file to keep your experiment.
+  </p>
+}
+
+@if (needsPoint() && mode() !== 'predict' && simulation.failure()) {
+  <p role="alert" class="notice">
+    {{ simulation.failure() }}
+    @if (!workspace()) {
+      <a routerLink="/predict">Check inputs</a>
+    }
+  </p>
+}
+
+@if (workspace()) {
+  <app-bench [context]="context()" />
+
+  @if (mode() === 'predict') {
+    @if (context(); as result) {
+      <app-results [context]="result" />
+
+    } @else {
+      <p class="loading pending-result" role="status">
+        {{ simulation.failure() || 'Calculating direct and scattered light…' }}
+      </p>
+    }
+  }
+
+  <main id="v-work">
+    <app-setup />
+
+    <div class="out">
+      @if (notes().length) {
+        <ul id="notes" class="notes">
+          @for (note of notes(); track note) {
+            <li>{{ note }}</li>
+          }
+        </ul>
+      }
+
+      @if (mode() === 'predict') {
+        <details class="guide">
+          <summary>How to read the signal and its uncertainty</summary>
+
+          <p>
+            Beer–Lambert counts photons that travel straight through the cloud without interacting.
+            The second value counts light redirected into the detector once. Their sum gives a lower
+            bound on the signal, since additional scattering can also send photons toward the
+            detector.
+          </p>
+
+          <p>
+            Transmittance is the direct signal divided by the signal without the cloud. The 95%
+            interval describes numerical sampling error in the scattered term. It excludes
+            measurement errors and the effect of scattering two or more times. The higher-order
+            warning is an estimate.
+          </p>
+        </details>
+
+        <app-plots
+          [context]="context()"
+          [plots]="experiment.plots()"
+          (plotsChange)="experiment.plots.set($event)"
+          (viewsChange)="plots.set($event)"
+        />
+      } @else {
+        <app-retrieval />
+      }
+    </div>
+  </main>
+} @else if (mode() === 'report') {
+  @if (context(); as result) {
+    <app-report [context]="result" (navigate)="router.navigate(['/', $event])" />
+  } @else if (!simulation.failure()) {
+    <p role="status" class="loading">Calculating the report…</p>
+  }
+} @else if (mode() === 'fit') {
+  <app-fit />
+} @else if (mode() === 'layers') {
+  <app-layers />
+} @else {
+  <app-education
+    [mode]="mode()"
+    [context]="context()"
+    (navigate)="router.navigate(['/', $event])"
+  />
+}

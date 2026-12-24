@@ -1,0 +1,272 @@
+app-report {
+  display: block;
+  article {
+    max-width: 1160px;
+    margin: auto;
+    padding: 36px max(16px, 2.4vw) 80px;
+  }
+  header,
+  .controls div,
+  .summary,
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+  }
+  h2 {
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    margin-block: 6px;
+  }
+  h3 {
+    font-size: 1.55rem;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+  }
+  h4 {
+    font-size: 1.1rem;
+    margin: 0 0 0.4rem;
+  }
+  header p,
+  .legend,
+  small,
+  dt,
+  th {
+    color: var(--soft);
+  }
+  small {
+    display: block;
+    font-size: 0.9em;
+    margin-top: 3px;
+  }
+  .overline {
+    font-size: 14px;
+    letter-spacing: 1.4px;
+    color: var(--beam);
+    font-weight: 600;
+  }
+  button.primary {
+    background: var(--beam);
+    color: var(--deep);
+    font-weight: 600;
+    border: 0;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .controls {
+    background: var(--panel);
+    padding: 18px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    margin-top: 24px;
+  }
+  .controls div {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .controls input {
+    background: var(--field);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 8px 12px;
+    min-height: 44px;
+  }
+  section {
+    margin-top: 32px;
+  }
+  section p,
+  .controls p {
+    max-width: 86ch;
+  }
+  p + p,
+  p[role='status']:not(:empty) {
+    margin-top: 0.65em;
+  }
+  .legend {
+    margin-bottom: 18px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 14px;
+    height: 10px;
+    margin-right: 4px;
+  }
+  .comparison-bar {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) 4fr minmax(85px, 1fr);
+    align-items: center;
+    gap: 14px;
+    margin-block: 8px;
+    overflow-wrap: anywhere;
+  }
+  .comparison-bar b:last-child {
+    text-align: right;
+  }
+  .track {
+    height: 16px;
+    background: var(--panel);
+    display: flex;
+  }
+  .direct {
+    background: var(--bl);
+  }
+  .scattered {
+    background: var(--sca);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 660px;
+  }
+  th,
+  td {
+    text-align: right;
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  th:first-child {
+    text-align: left;
+    padding-left: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 14em;
+  }
+  .scroll {
+    margin: 14px 0;
+  }
+  .conditions,
+  .configuration {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+  .summary {
+    margin: 12px 0;
+  }
+  .summary b {
+    padding-left: 4px;
+  }
+  .parameters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr));
+    gap: 22px 40px;
+    margin-top: 20px;
+  }
+  dl,
+  dd {
+    margin: 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding-block: 4px;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  dd {
+    text-align: right;
+    white-space: pre-wrap;
+    max-width: 60%;
+  }
+  @media (max-width: 480px) {
+    .comparison-bar {
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+    }
+    .track {
+      grid-row: 2;
+      grid-column: 1/-1;
+    }
+    .controls input,
+    .controls button {
+      width: 100%;
+    }
+  }
+}
+@media print {
+  body:has(app-report) {
+    background: white;
+    color: #142229;
+    color-scheme: light;
+    overflow: visible;
+  }
+  body:has(app-report) .top,
+  app-report .screen {
+    display: none !important;
+  }
+  app-report {
+    --soft: #3b4e56;
+    --ink: #142229;
+    --rule: #a0b0b8;
+    --line: #c7d1d6;
+    --beam: #06654f;
+    --panel: #edf3f6;
+    --bl: #0a8c68;
+    --sca: #d95435;
+    article {
+      padding: 0;
+      font:
+        10pt/1.35 Arial,
+        sans-serif;
+    }
+    section {
+      margin-top: 14pt;
+    }
+    h2 {
+      font-size: 22pt;
+    }
+    h3 {
+      font-size: 15pt;
+    }
+    h4 {
+      font-size: 11pt;
+    }
+    h2,
+    h3,
+    h4 {
+      break-after: avoid;
+    }
+    .track,
+    .legend i {
+      print-color-adjust: exact;
+    }
+    .scroll {
+      overflow: visible;
+    }
+    table {
+      min-width: 0;
+      font-size: 9pt;
+    }
+    th,
+    td {
+      white-space: normal;
+      padding: 5pt;
+    }
+    tr,
+    .comparison-bar,
+    .parameters > div,
+    .summary,
+    dl div,
+    p {
+      break-inside: avoid;
+    }
+    .configuration {
+      break-before: page;
+      border-top: none;
+      padding-top: 0;
+    }
+    .parameters {
+      grid-template-columns: 1fr 1fr;
+      gap: 16pt 24pt;
+    }
+    dl div {
+      padding-block: 3pt;
+    }
+  }
+}

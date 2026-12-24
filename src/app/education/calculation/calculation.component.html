@@ -1,0 +1,135 @@
+<section class="calc" id="v-calc">
+  <div>
+    <h2>The code, step by step</h2>
+    <p class="cap">
+      Your setup uses a <span id="c-setup">{{ example().description }}</span>. Change it in “Predict
+      the signal” to update these calculations.
+    </p>
+    <p>
+      The program estimates power by sampling many light paths. Each step pairs an explanation with
+      the Python instructions that perform it. The diagram shows one possible bend at M.
+    </p>
+  </div>
+  <figure id="c-fig">
+    <svg
+      viewBox="0 0 1000 330"
+      role="img"
+      aria-label="A direct path from source to detector, and a path scattered once at point M"
+      font-family="Barlow,Arial,sans-serif"
+      font-size="16"
+      fill="#a5b1b8"
+    >
+      <rect x="190" y="40" width="620" height="240" fill="#1b2429" />
+      <text x="204" y="64">Medium: β, ω, Φ</text>
+      <rect x="86" y="126" width="16" height="78" rx="3" fill="#55636c" />
+      <rect x="898" y="92" width="16" height="146" rx="3" fill="#55636c" />
+      <text x="94" y="232" text-anchor="middle">Source</text>
+      <text x="906" y="262" text-anchor="middle">Detector, area A</text>
+      <path d="M102 165H898" stroke="#46545c" stroke-dasharray="3 6" />
+      <path d="M102 180L898 216" stroke="var(--bl)" stroke-width="3" fill="none" />
+      <path d="M102 150L560 96L898 124" stroke="var(--sca)" stroke-width="3" fill="none" />
+      <path d="M560 96L760 72" stroke="var(--sca)" stroke-dasharray="5 5" fill="none" />
+      <path d="M640 86A82 82 0 0 1 642 103" stroke="#eef2f4" fill="none" stroke-width="2" />
+      <g fill="#eef2f4">
+        <circle cx="102" cy="180" r="5" />
+        <circle cx="102" cy="150" r="5" />
+        <circle cx="560" cy="96" r="7" />
+        <circle cx="898" cy="124" r="5" />
+        <circle cx="898" cy="216" r="5" />
+        <text x="560" y="78" text-anchor="middle">M, scattering event</text>
+        <text x="655" y="100">Θ</text>
+        <text x="76" y="152" text-anchor="end">S</text>
+        <text x="928" y="129">D</text>
+        <text x="928" y="221">D</text>
+      </g>
+      <text x="330" y="106" fill="#eef2f4">ℓ₁</text>
+      <text x="700" y="136" fill="#eef2f4">ℓ₂, d₂</text>
+      <text x="390" y="246" fill="#eef2f4">ℓ: straight path, no interaction</text>
+      <text x="190" y="306">z₁</text>
+      <text x="800" y="306">z₂</text>
+      <text x="102" y="306" text-anchor="middle">0</text>
+      <text x="898" y="306" text-anchor="middle">L</text>
+      <path d="M102 290H898" stroke="#5d6c75" />
+    </svg>
+  </figure>
+
+  @for (section of sections(); track section.id) {
+    <div>
+      <h2>{{ section.title }}</h2>
+      <p class="cap" [id]="section.id + '-in'">{{ section.intro }}</p>
+      <div class="eqn" [id]="section.id + '-eq'" [innerHTML]="section.formula"></div>
+      <div class="steps" [id]="section.id">
+        @for (step of section.rows; track $index) {
+          <div>
+            <h3>{{ $index + 1 }}. {{ step.heading }}</h3>
+            <p [innerHTML]="step.text"></p>
+          </div>
+          <pre tabindex="0">{{ step.code }}</pre>
+        }
+      </div>
+      <div class="res" [id]="section.id + '-res'">
+        @for (result of section.results; track $index) {
+          <span
+            ><b>{{ result[0] }}</b
+            >{{ result[1] }}</span
+          >
+        }
+      </div>
+    </div>
+  }
+  <div>
+    <h2>The complete program for this setup</h2>
+    <p class="cap">
+      Save the file and run <code>python detector_flux.py</code> in an environment with NumPy
+      installed. Compare the direct and scattered powers in watts. The Python program uses different
+      random samples, so the two estimates can differ. The printed 95% intervals describe sampling
+      uncertainty.
+    </p>
+    <div class="bar" style="margin-top: 12px">
+      <button type="button" id="c-copy" (click)="copy()">Copy Python</button
+      ><button type="button" id="c-save" (click)="save()">Save as .py</button>
+    </div>
+    <p role="status">{{ feedback() }}</p>
+    <pre class="code" id="c-py" tabindex="0">{{ example().source }}</pre>
+  </div>
+  <div id="c-gen">
+    <h2>What this page adds for speed</h2>
+    <p class="cap">
+      The page solves the same two integrals. One way of drawing points is slow when a beam is very
+      narrow or when scattering happens close to the detector, where 1/d₂² becomes very large. The
+      page therefore draws points in four ways and divides each contribution by the sum of the four
+      probability densities. This weighting keeps the estimate unbiased and reduces the influence of
+      rare paths with very large weights.
+    </p>
+    <div class="scroll" style="margin-top: 12px">
+      <table>
+        <tr>
+          <th>Points are drawn from</th>
+          <th>Works best for</th>
+        </tr>
+        <tr>
+          <td>The emitted ray, then any point on the detector</td>
+          <td>Laser beams and small detectors</td>
+        </tr>
+        <tr>
+          <td>The emitted ray, then a direction drawn from the phase function</td>
+          <td>Strong forward scattering</td>
+        </tr>
+        <tr>
+          <td>The detector, looking back inside its field of view</td>
+          <td>Scattering close to the detector</td>
+        </tr>
+        <tr>
+          <td>The neighbourhood of the straight line from source to detector</td>
+          <td>LEDs and long paths</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <div>
+    <details>
+      <summary>Show the TypeScript source for the transfer calculation</summary>
+      <pre class="code" id="c-js" tabindex="0">{{ solver() }}</pre>
+    </details>
+  </div>
+</section>

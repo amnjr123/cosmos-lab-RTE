@@ -1,0 +1,106 @@
+section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 42px);
+  display: grid;
+  gap: 16px;
+}
+h2 {
+  font-size: clamp(28px, 3vw, 36px);
+}
+h3 {
+  font-size: 23px;
+}
+p {
+  max-width: 86ch;
+  color: var(--soft);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(285px, 1fr) minmax(0, 2fr);
+  gap: clamp(18px, 3vw, 40px);
+  margin: 10px 0;
+}
+.measurements,
+.analysis {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.measurements p,
+.analysis p {
+  font-size: 15px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button {
+  padding: 0 12px;
+}
+button[aria-pressed='true'] {
+  color: var(--beam);
+  border-color: var(--beam);
+}
+textarea {
+  font: 15px/1.5 monospace;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--field);
+  resize: vertical;
+}
+[role='alert'] {
+  color: var(--bad);
+}
+.note {
+  border-left: 2px solid var(--warn);
+  padding-left: 12px;
+}
+.source {
+  color: var(--beam);
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin: 0;
+  gap: 10px;
+}
+dt {
+  color: var(--soft);
+  font-size: 15px;
+}
+dd {
+  font:
+    600 26px 'Barlow Semi Condensed',
+    Arial,
+    sans-serif;
+  margin: 0;
+}
+small {
+  font:
+    15px Barlow,
+    Arial,
+    sans-serif;
+}
+.empty {
+  padding: 32px;
+  background: var(--panel);
+}
+details {
+  border-top: 1px solid var(--rule);
+  padding: 16px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details p {
+  margin-top: 12px;
+}
+@media (max-width: 820px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}

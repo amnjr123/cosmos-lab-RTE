@@ -1,0 +1,45 @@
+{
+  "name": "cosmos-lab-rte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.15 || ^26.0.0"
+  },
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build --base-href ./",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "lint": "eslint src tests",
+    "format": "prettier --write src tests *.json *.ts *.mjs",
+    "typecheck": "tsc -p tsconfig.tests.json",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fontsource/barlow": "^5.2.0",
+    "@fontsource/barlow-semi-condensed": "^5.2.0",
+    "rxjs": "^7.8.2",
+    "three": "0.128.0",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.19.5",
+    "@types/three": "0.128.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.60.0",
+    "vitest": "^4.1.0"
+  }
+}

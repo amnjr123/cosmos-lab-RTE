@@ -1,0 +1,58 @@
+@let f = field();
+@let id = 'f-' + f.key;
+@let values = experiment.values();
+<div class="f" [class.sel]="f.options" [class.chk]="f.checkbox" [class.wide]="f.rows">
+  @if (f.checkbox) {
+    <input [id]="id" type="checkbox" [formControl]="control()" />
+  }
+  <label [for]="id">{{ label() }}</label>
+  @if (f.options) {
+    <select [id]="id" [formControl]="control()">
+      @for (option of f.options; track option[0]) {
+        <option
+          [value]="option[0]"
+          [disabled]="
+            f.exclude?.(values)?.includes(option[0]) ||
+            (option[0] === 'point' && values.emission === 'collimated')
+          "
+        >
+          {{ option[1] }}
+        </option>
+      }
+    </select>
+  } @else if (f.rows) {
+    <textarea
+      [id]="id"
+      [formControl]="control()"
+      [rows]="f.rows"
+      spellcheck="false"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="id + '-error'"
+    ></textarea>
+  } @else if (!f.checkbox) {
+    <input
+      [id]="id"
+      type="text"
+      inputmode="decimal"
+      [formControl]="control()"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="id + '-unit ' + id + '-error'"
+      (keydown)="step($event)"
+    />
+    <span class="u" [id]="id + '-unit'">{{ f.unit }}</span>
+    @if (f.range) {
+      <input
+        #slider
+        type="range"
+        min="0"
+        max="1000"
+        [id]="id + '-r'"
+        [attr.aria-label]="label()"
+        [attr.aria-valuetext]="values[f.key] + ' ' + f.unit"
+        [value]="position()"
+        (input)="slide(slider.value)"
+      />
+    }
+  }
+  <div class="err" [id]="id + '-error'" [hidden]="!error()">{{ error() }}</div>
+</div>

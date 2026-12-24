@@ -1,0 +1,203 @@
+<section class="method" id="v-method">
+  <div>
+    <h2>What the calculation can tell you</h2>
+    <p>
+      A detector can collect light that travelled straight through the medium and light that changed
+      direction. This model adds the first two contributions in the radiative transfer equation,
+      using the source and detector shapes you choose.
+    </p>
+    <details>
+      <summary>How should I read the accuracy checks?</summary>
+      <p>
+        The tests below compare the computed flux with reference values. Agreement within
+        statistical uncertainty supports the numerical calculation for the tested cases. More
+        samples can reduce sampling noise, but they cannot recover the light scattered two or more
+        times.
+      </p>
+    </details>
+  </div>
+  <p>
+    The equations are those of
+    <a href="https://doi.org/10.1016/j.jqsrt.2025.109760"
+      >Nejjari et al., JQSRT 350, 109760 (2026)</a
+    >. The calculation code was written separately for this site and validated against the original
+    program, for a disk source with a conical emission, a disk detector and a medium that fills the
+    path. Other shapes, layers and Lambertian or collimated light were checked in other ways.
+  </p>
+  <div class="two">
+    <div>
+      <h3>Beer–Lambert, order 0</h3>
+      <p>
+        Light that reaches the detector without any interaction. The integral covers the whole
+        source and the whole detector.
+      </p>
+      <div class="eq">
+        <math display="block"
+          ><msub><mi>F</mi><mn>0</mn></msub
+          ><mo>=</mo><mi>P</mi><msub><mo>∫</mo><mi>S</mi></msub
+          ><msub><mo>∫</mo><mi>D</mi></msub
+          ><mi>ρ</mi><mspace width=".15em" /><mi>f</mi><mo stretchy="false">(</mo><mi>θ</mi
+          ><mo stretchy="false">)</mo
+          ><mfrac
+            ><mrow><mi>cos</mi><mo>&#8289;</mo><mi>θ</mi></mrow
+            ><msup><mi>d</mi><mn>2</mn></msup></mfrac
+          ><msup
+            ><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mi>ℓ</mi></mrow></msup
+          ><mi>d</mi><mi>A</mi><mi>d</mi><mi>S</mi></math
+        >
+      </div>
+    </div>
+    <div>
+      <h3>Single scattering, order 1</h3>
+      <p>Light scattered exactly once in the medium, attenuated before and after the event.</p>
+      <div class="eq">
+        <math display="block"
+          ><msub><mi>F</mi><mn>1</mn></msub
+          ><mo>=</mo><mi>P</mi><msub><mo>∫</mo><mi>S</mi></msub
+          ><msub><mo>∫</mo><mi>V</mi></msub
+          ><msub><mo>∫</mo><mi>D</mi></msub
+          ><mi>ρ</mi
+          ><mfrac
+            ><mrow
+              ><mi>f</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>s</mi></msub
+              ><mo stretchy="false">)</mo></mrow
+            ><msubsup><mi>d</mi><mi>s</mi><mn>2</mn></msubsup></mfrac
+          ><msup
+            ><mi>e</mi
+            ><mrow
+              ><mo>−</mo><mi>β</mi><msub><mi>ℓ</mi><mn>1</mn></msub></mrow
+            ></msup
+          ><msub><mi>σ</mi><mi>s</mi></msub
+          ><mfrac
+            ><mrow><mi>Φ</mi><mo stretchy="false">(</mo><mi>Θ</mi><mo stretchy="false">)</mo></mrow
+            ><mrow><mn>4</mn><mi>π</mi></mrow></mfrac
+          ><mfrac
+            ><mrow
+              ><mi>cos</mi><mo>&#8289;</mo><msub><mi>θ</mi><mi>d</mi></msub></mrow
+            ><msubsup><mi>d</mi><mi>d</mi><mn>2</mn></msubsup></mfrac
+          ><msup
+            ><mi>e</mi
+            ><mrow
+              ><mo>−</mo><mi>β</mi><msub><mi>ℓ</mi><mn>2</mn></msub></mrow
+            ></msup
+          ><mi>d</mi><mi>A</mi><mi>d</mi><mi>V</mi><mi>d</mi><mi>S</mi></math
+        >
+      </div>
+    </div>
+  </div>
+  <p>
+    P is the source power, ρ its spatial density, f the emission per steradian (integral 1), β the
+    extinction coefficient, σ<sub>s</sub> the scattering coefficient and Φ the phase function, whose
+    mean over the sphere is 1. Only rays inside the field of view count.
+  </p>
+  <div class="two">
+    <div>
+      <h3>What the results guarantee</h3>
+      <ul>
+        <li>
+          Every higher order adds light. The true signal is therefore at least the sum shown, and
+          the Beer–Lambert shortfall is a lower bound.
+        </li>
+        <li>
+          When the signal falls monotonically with extinction and the assumed inputs are correct,
+          including one scattering event raises the inferred extinction toward the true value. It
+          remains a lower bound.
+        </li>
+        <li>
+          Orders 2 and above are not calculated. Their size is estimated by an indicator, and the
+          page says when multiple scattering is needed.
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h3>Assumptions</h3>
+      <ul>
+        <li>
+          Steady, scalar, monochromatic, incoherent light. Polarization, interference and thermal
+          emission are left out.
+        </li>
+        <li>
+          The medium is homogeneous between two planes and unbounded sideways. No walls, windows or
+          refraction.
+        </li>
+        <li>
+          Source and detector are parallel and face each other. The detector may be shifted
+          sideways.
+        </li>
+        <li>
+          Particles scatter independently and are randomly placed. Mie theory assumes homogeneous
+          spheres.
+        </li>
+        <li>Divergence and field of view are half-angles. The field of view has a sharp edge.</li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <h3>Reported checks of the original calculation</h3>
+    <p>
+      These are the comparisons documented for the original workbench. They are separate from the
+      automated regression tests for this version.
+    </p>
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Test</th>
+          <th>Reference</th>
+          <th>Result</th>
+        </tr>
+        <tr>
+          <td>60 setups, divergence 0.23° to 90°, field of view 0.5° to 80°</td>
+          <td>
+            Original program of
+            <a class="cite" data-ref="nej" href="#ref-nej">Nejjari et al., 2026</a>
+          </td>
+          <td>
+            Median difference 0.08% for Beer–Lambert and 0.3% for single scattering, the size of the
+            statistical errors
+          </td>
+        </tr>
+        <tr>
+          <td>4 setups with 320 million draws each</td>
+          <td>Same formulas and sampling as the original program</td>
+          <td>Beer–Lambert within 0.01%, single scattering within 0.12% ± 0.11%</td>
+        </tr>
+        <tr>
+          <td>Disk facing a disk, Lambertian source, no medium</td>
+          <td>Exact view factor</td>
+          <td>Within 0.05%</td>
+        </tr>
+        <tr>
+          <td>Wide beam, isotropic scattering, optical depth 0.5 to 4</td>
+          <td>Exact plane-parallel single scattering</td>
+          <td>Within 0.03%</td>
+        </tr>
+        <tr>
+          <td>48 random setups: shapes, offsets, layers, divergence, field of view</td>
+          <td>Separate program with another integration method</td>
+          <td>Median difference 0.2%, largest 1.7%, consistent with the statistical errors</td>
+        </tr>
+        <tr>
+          <td>7 setups, orders 0 and 1</td>
+          <td>Separate photon-by-photon Monte Carlo</td>
+          <td>All within 2.4 standard errors</td>
+        </tr>
+        <tr>
+          <td>Mie efficiencies and size averages</td>
+          <td>miepython, open source</td>
+          <td>Within 0.1%</td>
+        </tr>
+        <tr>
+          <td>Multiple-scattering indicator, 300 setups</td>
+          <td>Monte Carlo with all orders</td>
+          <td>Never said “sufficient” when the missing part was above 5%</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <p>
+    The first example uses the geometry of Nejjari et al.,
+    <a href="https://doi.org/10.1016/j.jqsrt.2025.109760">JQSRT 350, 109760 (2026)</a>. Its values
+    of g, g₁, g₂ and α come from the measured particle sizes of a field dust, averaged over size
+    classes. The other examples use illustrative values.
+  </p>
+</section>

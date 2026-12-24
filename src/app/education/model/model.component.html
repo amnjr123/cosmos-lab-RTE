@@ -1,0 +1,366 @@
+<section class="model" id="v-model">
+  <div>
+    <h2>From particles to the detector signal</h2>
+    <p class="cap">
+      How often does light change direction, and where does it go next? When you supply particle
+      sizes, the app uses Mie theory for homogeneous spheres to calculate a phase function. This
+      describes the directions a ray may take after one interaction.
+    </p>
+    <ol class="chain">
+      <li>
+        <h3>Particle sizes</h3>
+        <svg
+          viewBox="0 0 220 120"
+          id="ch-size"
+          role="img"
+          aria-label="Relative abundance by particle size on a logarithmic axis"
+        >
+          <path d="M8 108H212" stroke="#54636c" />
+          <path [attr.d]="sizes()" fill="none" stroke="var(--beam)" stroke-width="2.5" />
+        </svg>
+        <div class="eqn" id="ch-feq" [innerHTML]="distribution()"></div>
+        <p id="ch-ft">{{ caption() }}</p>
+      </li>
+      <li>
+        <h3>Light on one particle</h3>
+        <svg
+          viewBox="0 0 220 120"
+          role="img"
+          aria-label="Light arriving on one particle and leaving in every direction, mostly forward"
+        >
+          <g stroke="var(--beam)" stroke-width="2.5"><path d="M8 44H62M8 60H62M8 76H62" /></g>
+          <circle cx="90" cy="60" r="19" fill="#7a8992" />
+          <g stroke="var(--gen)" stroke-width="2.5" fill="none">
+            <path
+              d="M116 60H212M114 52L196 26M114 68L196 94M104 42L134 10M104 78L134 110M74 44L58 22M74 76L58 98"
+            />
+          </g>
+        </svg>
+        <div class="eqn">
+          <math display="block"
+            ><mi>g</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo
+            ><mn>2</mn><mi>π</mi
+            ><msubsup
+              ><mo>∫</mo><mrow><mo>−</mo><mn>1</mn></mrow
+              ><mrow><mn>1</mn></mrow></msubsup
+            ><msub
+              ><mi>ϕ</mi><mrow><mi>Mie</mi></mrow></msub
+            ><mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>μ</mi><mo stretchy="false">)</mo
+            ><mspace width=".2em" /><mi>μ</mi><mi>d</mi><mi>μ</mi></math
+          >
+        </div>
+        <p class="src">
+          <a class="cite" href="#ref-nej" data-ref="nej">Nejjari et al., 2026</a>, Table 1;
+          <a class="cite" href="#ref-mod" data-ref="mod">Modest and Mazumder, 2021</a>, Mie theory
+        </p>
+        <p>
+          Mie theory gives the scattering efficiency Q<sub>sca</sub> and the asymmetry g(r) of each
+          size.
+        </p>
+      </li>
+      <li>
+        <h3>Average over all particles</h3>
+        <svg viewBox="0 0 220 120" role="img" aria-label="Particles of several sizes">
+          <g fill="#7a8992">
+            <circle cx="40" cy="36" r="5" />
+            <circle cx="70" cy="78" r="8" />
+            <circle cx="104" cy="40" r="14" />
+            <circle cx="150" cy="80" r="22" />
+            <circle cx="186" cy="30" r="7" />
+            <circle cx="28" cy="94" r="4" />
+            <circle cx="98" cy="100" r="5" />
+          </g>
+        </svg>
+        <div class="eqn">
+          <math display="block"
+            ><mi>g</mi><mo>=</mo
+            ><mfrac
+              ><mrow
+                ><mo>∑</mo
+                ><msub
+                  ><mi>Q</mi><mrow><mi>sca</mi></mrow></msub
+                ><msup
+                  ><mi>r</mi><mrow><mn>2</mn></mrow></msup
+                ><mi>f</mi><mspace width=".2em" /><mi>g</mi><mo stretchy="false">(</mo><mi>r</mi
+                ><mo stretchy="false">)</mo></mrow
+              ><mrow
+                ><mo>∑</mo
+                ><msub
+                  ><mi>Q</mi><mrow><mi>sca</mi></mrow></msub
+                ><msup
+                  ><mi>r</mi><mrow><mn>2</mn></mrow></msup
+                ><mi>f</mi></mrow
+              ></mfrac
+            ></math
+          >
+        </div>
+        <p class="src">
+          <a class="cite" href="#ref-nej" data-ref="nej">Nejjari et al., 2026</a>, Eq. 9, written
+          for size classes
+        </p>
+        <p id="ch-avt">
+          Each size class contributes in proportion to its abundance and the light it scatters.
+          {{ anisotropy() }}
+        </p>
+      </li>
+      <li>
+        <h3>Phase function</h3>
+        <svg
+          viewBox="0 0 220 120"
+          id="ch-ph"
+          role="img"
+          aria-label="Phase function of the current setup, polar plot with a logarithmic radius"
+        >
+          <path d="M8 60H76" stroke="var(--beam)" stroke-width="3" />
+          <path
+            [attr.d]="polar()"
+            fill="var(--gen)"
+            fill-opacity=".25"
+            stroke="var(--gen)"
+            stroke-width="2"
+          />
+          <circle cx="84" cy="60" r="5" fill="#fff" />
+        </svg>
+        <div class="eqn" id="ch-pheq" [innerHTML]="phaseFormula()"></div>
+        <p id="ch-pht">{{ phase().description }} Here g = {{ context().sig(context().m.md.g) }}.</p>
+      </li>
+    </ol>
+  </div>
+  <div>
+    <h2>The equation to solve</h2>
+    <div class="rte">
+      <div class="eqn">
+        <math display="block"
+          ><mrow style="color: #eef2f4"
+            ><mi>𝐮</mi><mo>·</mo><mo>∇</mo><mspace width=".18em" /><mi>I</mi
+            ><mo stretchy="false">(</mo><mi>𝐮</mi><mo stretchy="false">)</mo></mrow
+          ><mo>=</mo
+          ><mrow style="color: #c566ff"
+            ><mo form="prefix">−</mo><mi>κ</mi><mspace width=".18em" /><mi>I</mi
+            ><mo stretchy="false">(</mo><mi>𝐮</mi><mo stretchy="false">)</mo></mrow
+          ><mrow style="color: #5b9dff"
+            ><mo form="prefix">−</mo><msub><mi>σ</mi><mi>s</mi></msub
+            ><mspace width=".18em" /><mi>I</mi><mo stretchy="false">(</mo><mi>𝐮</mi
+            ><mo stretchy="false">)</mo></mrow
+          ><mrow style="color: #ff5f57"
+            ><mo form="prefix">+</mo><msub><mi>σ</mi><mi>s</mi></msub
+            ><msub
+              ><mo>∫</mo><mrow><mn>4</mn><mi>π</mi></mrow></msub
+            ><mi>ϕ</mi><mo stretchy="false">(</mo><msup><mi>𝐮</mi><mo>′</mo></msup
+            ><mo>→</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mspace width=".18em" /><mi>I</mi
+            ><mo stretchy="false">(</mo><msup><mi>𝐮</mi><mo>′</mo></msup
+            ><mo stretchy="false">)</mo><mspace width=".18em" /><mi>d</mi
+            ><msup><mi>𝐮</mi><mo>′</mo></msup></mrow
+          ></math
+        >
+        <p class="src">
+          <a class="cite" href="#ref-mod" data-ref="mod">Modest and Mazumder, 2021</a>;
+          <a class="cite" href="#ref-nej" data-ref="nej">Nejjari et al., 2026</a>, Eq. 1
+        </p>
+      </div>
+      <p>
+        The intensity I changes along its path. Some light is
+        <span style="color: #c566ff">absorbed</span>, some is
+        <span style="color: #5b9dff">scattered elsewhere</span>, and some is
+        <span style="color: #ff5f57">scattered into the path</span> from other directions. It is
+        solved order by order (<a class="cite" href="#ref-ram" data-ref="ram"
+          >Ramirez-Cabrera et al., 2021</a
+        >): light that is never deflected gives F<sub>BL</sub>, light deflected once gives
+        F<sub>SS</sub>. Higher orders are not calculated here.
+      </p>
+    </div>
+  </div>
+  <div>
+    <h2>Each flux, term by term</h2>
+    <p>
+      Choose either path and follow the highlighted part of the equation. The drawing uses a disk
+      source, a cone of light and a disk detector. Its angles are illustrative. The results below
+      use your actual geometry.
+    </p>
+    <p class="cap" id="mo-intro" style="margin-bottom: 14px">{{ lesson().intro }}</p>
+    <div class="derive">
+      <div class="bar">
+        <button
+          type="button"
+          id="mo-bl"
+          [attr.aria-pressed]="order() === 'bl'"
+          (click)="select(0, 'bl')"
+        >
+          Beer–Lambert, F<sub>BL</sub></button
+        ><button
+          type="button"
+          id="mo-ss"
+          [attr.aria-pressed]="order() === 'ss'"
+          (click)="select(0, 'ss')"
+        >
+          Single scattering, F<sub>SS</sub></button
+        ><button type="button" id="mo-play" (click)="togglePlay()">
+          {{ playing() ? 'Stop' : 'Play all steps' }}
+        </button>
+      </div>
+      <div id="mo-eq" [innerHTML]="equation()"></div>
+      <div>
+        <div class="scroll">
+          <svg
+            id="mo-svg"
+            [innerHTML]="diagram()"
+            viewBox="40 -50 870 450"
+            role="img"
+            aria-label="Path of the light between the source and the detector"
+            font-family="Barlow,Arial,sans-serif"
+            font-size="16"
+            fill="#a5b1b8"
+          ></svg>
+        </div>
+        @if (showAngle()) {
+          <label id="mo-nu"
+            >Deflection ϑ
+            <input
+              type="range"
+              id="mo-r"
+              min="31"
+              max="57"
+              #slider
+              [value]="angle()"
+              (input)="angle.set(slider.valueAsNumber)"
+          /></label>
+          <div id="mo-live">
+            @for (item of details(); track item[0]) {
+              <span
+                >{{ item[0] }} <b>{{ item[1] }}</b></span
+              >
+            }
+            <span>for τ = {{ context().sig(context().m.tau) }} along r</span>
+          </div>
+        }
+        <p class="cap">Angles are enlarged to make the drawing readable.</p>
+      </div>
+      <div>
+        <div class="now" aria-live="polite">
+          <h3 id="mo-title">{{ current()[0] }}</h3>
+          <p id="mo-text" [innerHTML]="current()[1]"></p>
+          <div class="eqn" id="mo-rel" [innerHTML]="relation()"></div>
+        </div>
+        <div class="bar">
+          <button type="button" id="mo-prev" [disabled]="step() === 0" (click)="select(step() - 1)">
+            Previous</button
+          ><button
+            type="button"
+            id="mo-next"
+            [disabled]="step() === lesson().steps.length - 1"
+            (click)="select(step() + 1)"
+          >
+            Next
+          </button>
+        </div>
+        <div id="mo-dots">
+          @for (part of lesson().steps; track $index) {
+            <button type="button" [attr.aria-current]="$index === step()" (click)="select($index)">
+              {{ $index + 1 }}. {{ part[0] }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h2>What each symbol means</h2>
+    <p class="cap">The notation is that of Nejjari et al., JQSRT 350, 109760 (2026).</p>
+    <div id="mo-sym" [innerHTML]="symbolTable()" style="margin-top: 14px"></div>
+  </div>
+  <div>
+    <h2>From the integral to a number</h2>
+    <p class="cap">
+      These integrals have no simple solution for real disks and cones. The computer estimates them
+      with random paths. This is the Monte Carlo method.
+    </p>
+    <ol class="algo">
+      <li>
+        <h3>Draw a path</h3>
+        <p>Pick a random path from the source to the detector, mostly where light can arrive.</p>
+      </li>
+      <li>
+        <h3>Test the cones</h3>
+        <p>
+          If the path is outside the emission cone or the field of view, its weight w is 0.
+          Otherwise continue.
+        </p>
+      </li>
+      <li>
+        <h3>Calculate its weight</h3>
+        <p>
+          w is the product of all the terms under the integral signs, divided by the probability of
+          drawing this path.
+        </p>
+      </li>
+      <li>
+        <h3>Update the average</h3>
+        <p>N is the number of paths.</p>
+        <div class="eqn">
+          <math display="block"
+            ><mi>F</mi><mo>≈</mo><mfrac><mn>1</mn><mi>N</mi></mfrac
+            ><munderover
+              ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
+              ><mi>N</mi></munderover
+            ><msub><mi>w</mi><mi>k</mi></msub></math
+          >
+        </div>
+      </li>
+    </ol>
+    <svg class="loop" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M880 0V28H120V6"
+        fill="none"
+        stroke="var(--beam)"
+        stroke-width="2"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+    <p class="cap">Repeat with many paths. The remaining uncertainty is shown with the result.</p>
+    <div class="res" id="mo-out">
+      <span
+        ><b>{{ flux().direct }}</b> F<sub>BL</sub>, Beer–Lambert</span
+      >
+      <span
+        ><b>{{ flux().scattered }}</b> F<sub>SS</sub>, single scattering{{
+          flux().uncertainty
+        }}</span
+      >
+      <span
+        ><b>{{ flux().total }}</b> signal, F<sub>BL</sub> + F<sub>SS</sub></span
+      >
+    </div>
+  </div>
+  <div>
+    <h2>References</h2>
+    <ol class="refs">
+      <li id="ref-nej">
+        S. Nejjari et al. J. Quant. Spectrosc. Radiat. Transfer 350, 109760 (2026).
+        <a href="https://doi.org/10.1016/j.jqsrt.2025.109760"
+          >doi.org/10.1016/j.jqsrt.2025.109760</a
+        >
+      </li>
+      <li id="ref-mod">
+        M. F. Modest, S. Mazumder. Radiative Heat Transfer. Academic Press (2021).
+      </li>
+      <li id="ref-hg">
+        L. G. Henyey, J. L. Greenstein. Diffuse radiation in the galaxy. Astrophys. J. 93, 70–83
+        (1941).
+      </li>
+      <li id="ref-bd">
+        A. Ben-Daoued, P. Duthon, F. Bernardin. SWEET: a realistic multiwavelength 3D simulator for
+        automotive perceptive sensors in foggy conditions. J. Imaging 9(2), 54 (2023).
+      </li>
+      <li id="ref-ram">
+        M. A. Ramirez-Cabrera, C. A. Arancibia-Bulnes, P. J. Valades-Pelayo. The first-order
+        scattering approximation: a closed-form extension to Beer’s law, accurate for weakly
+        scattering media. J. Quant. Spectrosc. Radiat. Transfer 262, 107412 (2021).
+      </li>
+      <li id="ref-gei">
+        S. Geiger, A. Liemert, D. Reitzle, M. Bijelic, A. Ramazzina, W. Ritter, F. Heide, A. Kienle.
+        Single scattering models for radiative transfer of isotropic and cone-shaped light sources
+        in fog. Opt. Express 31(1), 125–142 (2022).
+      </li>
+    </ol>
+  </div>
+</section>

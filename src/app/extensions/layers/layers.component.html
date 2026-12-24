@@ -1,0 +1,176 @@
+<section aria-labelledby="layer-title">
+  <header>
+    <h2 id="layer-title">How much light gets through several layers?</h2>
+    <p>
+      A straight beam enters layer 1 head-on. Each photon can change direction many times before it
+      escapes or is absorbed. This separate experiment counts light leaving each side in
+      <strong>all directions</strong>. The detector and its viewing angle from Predict do not apply
+      here.
+    </p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="run()">
+    <div class="guide">
+      <p>
+        <b>Optical depth τ</b> measures how often light interacts. Multiply extinction in m⁻¹ by
+        layer thickness in metres. At τ = 1, about 37% passes straight through.
+      </p>
+      <p>
+        <b>Albedo ω</b> is the chance of scattering at each interaction. At 0, every interaction
+        absorbs the photon. At 1, none do.
+      </p>
+      <p>
+        <b>Asymmetry g</b> controls direction. At 0, scattering is equally likely in all directions.
+        Positive values favour forward travel and negative values favour a return.
+      </p>
+    </div>
+    <div class="stack" formArrayName="layers">
+      @for (group of layers.controls; track group; let i = $index) {
+        <fieldset [formGroupName]="i">
+          <legend>Layer {{ i + 1 }}</legend>
+          <label
+            >Optical depth τ<input
+              type="number"
+              step="any"
+              formControlName="tau"
+              [attr.aria-invalid]="group.controls.tau.invalid"
+          /></label>
+          <label
+            >Albedo ω<input
+              type="number"
+              step="any"
+              formControlName="omega"
+              [attr.aria-invalid]="group.controls.omega.invalid"
+          /></label>
+          <label
+            >Asymmetry g<input
+              type="number"
+              step="any"
+              formControlName="g"
+              [attr.aria-invalid]="group.controls.g.invalid"
+          /></label>
+          <button
+            type="button"
+            [disabled]="layers.length === 1"
+            (click)="remove(i)"
+            [attr.aria-label]="'Remove layer ' + (i + 1)"
+          >
+            Remove
+          </button>
+          @if (group.invalid) {
+            <small role="alert"
+              >Use τ from 0 to 1,000, ω from 0 to 1 and g from −0.999 to 0.999.</small
+            >
+          }
+        </fieldset>
+      }
+    </div>
+    <div class="actions">
+      <button type="button" (click)="add()" [disabled]="layers.length === maxLayers">
+        Add layer
+      </button>
+      <label
+        >Photons<select formControlName="histories">
+          <option [ngValue]="5000">5,000</option>
+          <option [ngValue]="20000">20,000</option>
+          <option [ngValue]="50000">50,000</option>
+        </select></label
+      >
+      <label
+        >Random seed<input
+          type="number"
+          step="1"
+          formControlName="seed"
+          [attr.aria-invalid]="form.controls.seed.invalid"
+      /></label>
+      <button type="submit" [disabled]="busy() || form.invalid">
+        {{ busy() ? 'Tracing photons…' : 'Run simulation' }}
+      </button>
+    </div>
+    @if (form.controls.seed.invalid) {
+      <small role="alert">Use a whole number from 0 to 4,294,967,295.</small>
+    }
+    <p class="note">
+      Keep the seed to repeat a run. Change it for a new random sample. More photons reduce sampling
+      noise.
+    </p>
+  </form>
+
+  <div aria-live="polite">
+    @if (failure()) {
+      <p role="alert">{{ failure() }}</p>
+    }
+    @if (result(); as r) {
+      <h3>Where the light went</h3>
+      <div class="bar" aria-hidden="true">
+        @for (row of outcomes(); track row.name) {
+          <div [style.background]="row.color" [style.width.%]="100 * row.value"></div>
+        }
+      </div>
+      <div class="guide results">
+        @for (row of outcomes(); track row.name) {
+          <div>
+            <b>{{ row.name }}</b>
+            <strong [style.color]="row.color">{{ percent(row.value) }}</strong>
+            <span>{{ row.hint }}</span>
+            <span>95% interval {{ percent(row.low) }} to {{ percent(row.high) }}</span>
+          </div>
+        }
+      </div>
+      @if (r.unresolved) {
+        <p class="warning">
+          {{ r.unresolved }} of {{ r.histories }} photons reached the {{ maxCollisions }}-collision
+          limit. The grey remainder is unresolved. The intervals allow each outcome to include these
+          photons. Reduce the optical depths to resolve more paths.
+        </p>
+      }
+      <p>
+        Of all incident photons, <b>{{ percent(r.direct / r.histories) }}</b> crossed directly,
+        <b>{{ percent((r.transmitted.count - r.direct - r.multiple) / r.histories) }}</b> crossed
+        after one scattering event and <b>{{ percent(r.multiple / r.histories) }}</b> crossed after
+        two or more. Beer–Lambert predicts <b>{{ percent(r.directExpected) }}</b> crossing directly.
+      </p>
+      <div class="loss">
+        @for (count of r.absorbedByLayer; track $index) {
+          <span
+            >Layer {{ $index + 1 }} absorbed <b>{{ percent(count / r.histories) }}</b> of incident
+            light</span
+          >
+        }
+      </div>
+      <p class="note">
+        Photon balance &nbsp; {{ r.transmitted.count }} transmitted +
+        {{ r.reflected.count }} reflected + {{ r.absorbed.count }} absorbed +
+        {{ r.unresolved }} unresolved = {{ r.histories }} launched. Displayed percentages are
+        rounded.
+      </p>
+    } @else if (!failure() && !busy()) {
+      <p>Run the simulation to see results for these settings.</p>
+    }
+  </div>
+  <details>
+    <summary>Physics, uncertainty and limits</summary>
+    <p>
+      This Monte Carlo model uses laterally infinite, homogeneous, plane-parallel layers. It assumes
+      steady monochromatic light, independent scattering and a common refractive index. There are no
+      windows, interface reflections, polarization effects or side losses. Reflection here comes
+      from scattering back out of the stack.
+    </p>
+    <p>
+      The cumulative optical depth is t = ∫ β(z) dz. For a uniform random number U between 0 and 1,
+      a flight changes t by −μ ln U, where μ is the direction cosine to the layer normal. Each
+      collision uses the local albedo and Henyey–Greenstein phase function with g = ⟨cos θ⟩. The
+      direct fraction is exp(−Στ).
+    </p>
+    <p>
+      Each photon carries equal energy. The 95% Wilson score intervals describe sampling uncertainty
+      for each outcome separately. They do not include uncertainty in material properties. The
+      simulation stops an individual path after {{ maxCollisions }} collisions if another collision
+      is needed.
+    </p>
+    <p>
+      This calculation has separate analytic and energy checks. The comparisons in Method and checks
+      apply to the finite-detector solver.
+    </p>
+  </details>
+</section>

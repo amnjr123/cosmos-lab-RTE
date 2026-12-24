@@ -1,0 +1,95 @@
+<section class="bench" aria-label="Optical bench">
+  <canvas
+    [style.visibility]="context() ? null : 'hidden'"
+    #canvas
+    id="gl"
+    tabindex="0"
+    aria-label="3D view of the source, the medium and the detector. Drag or use the arrow keys to turn it."
+  ></canvas>
+  <p id="nogl" [hidden]="ready() && context()">
+    {{ !context() ? 'Waiting for a valid calculation…' : status() }}
+  </p>
+  @for (id of labelIds; track id) {
+    <div
+      #tag
+      class="tag"
+      [id]="'t-' + id"
+      [hidden]="!ready()"
+      [style.visibility]="context() ? null : 'hidden'"
+    >
+      <b>{{ labels()[id].title }}</b><span>{{ labels()[id].detail }}</span>
+    </div>
+  }
+</section>
+<div class="under" [hidden]="!ready()" [style.visibility]="context() ? null : 'hidden'">
+  <p class="bench-help">
+    <strong>Follow the light from left to right.</strong> The source sends light through a layer of
+    particles. Dashed rays show which directions the detector accepts. Drag or use arrow keys to
+    rotate. Double-click to reset.
+  </p>
+  <div class="cols">
+    <div>
+      <h3>Photons that reach the detector</h3>
+      <ul>
+        <li>
+          <i class="ray" style="--c: #1ff25c"></i
+          ><span>Direct<small>no scattering: Beer–Lambert</small></span>
+        </li>
+        <li id="leg-in" [hidden]="!scatters()">
+          <i class="ray" style="--c: #ff3b30"></i
+          ><span>Scattered once<small>deflected by a particle toward the detector</small></span>
+        </li>
+      </ul>
+    </div>
+    <div id="leg-lost" [hidden]="!scatters() && !absorbs() && !misses()">
+      <h3>Photons that do not reach the detector</h3>
+      <ul>
+        <li id="leg-out" [hidden]="!scatters()">
+          <i class="ray" style="--c: #4a92ff"></i
+          ><span>Scattered elsewhere<small>deflected in another direction</small></span>
+        </li>
+        <li id="leg-abs" [hidden]="!absorbs()">
+          <i class="ray" style="--c: #bd4dff"></i
+          ><span>Absorbed<small>stopped by a particle, before or after a deflection</small></span>
+        </li>
+        <li id="leg-miss" [hidden]="!misses()">
+          <i class="ray" style="--c: #ffc729"></i
+          ><span>Direct, missed<small>outside the detector area or its field of view</small></span>
+        </li>
+      </ul>
+    </div>
+    <div id="leg-par" [hidden]="!context()?.m?.tau">
+      <h3>Medium</h3>
+      <ul>
+        <li>
+          <i class="dot"></i><span>Particles<small>small grey points, almost still</small></span>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h3>Show</h3>
+      <div class="pad">
+        <label
+          ><input
+            type="checkbox"
+            id="showP"
+            checked
+            (change)="scene()?.photons($any($event.target).checked)"
+          />Moving photons</label
+        ><label
+          ><input
+            type="checkbox"
+            id="showD"
+            checked
+            (change)="scene()?.detected($any($event.target).checked)"
+          />Paths to the detector</label
+        >
+      </div>
+    </div>
+  </div>
+  <p id="scale">
+    Path length is to scale. Widths are shown at {{ magnification() }}× their relative size. To make
+    rare events visible, we show more paths that reach the detector. Read the power values below to
+    compare the actual signals.
+  </p>
+</div>

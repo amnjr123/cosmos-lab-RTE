@@ -1,0 +1,133 @@
+<section aria-labelledby="fit-title">
+  <h2 id="fit-title">Fit extinction from several path lengths</h2>
+  <p>
+    How quickly does a beam fade as it travels farther? Compare direct light measured through
+    different thicknesses of the same medium. The curve estimates a single extinction coefficient,
+    β, from all the readings.
+  </p>
+  <div class="workspace">
+    <div class="measurements">
+      <h3>Measurements</h3>
+      <label for="fit-data">Length (m) and transmitted fraction</label>
+      <p id="fit-hint">
+        Use one pair per line with a comma, tab or semicolon. Divide the direct signal by its clear
+        reference at each length. A reading of 0.6 means 60% gets through.
+      </p>
+      <textarea
+        id="fit-data"
+        #data
+        [value]="text()"
+        (input)="replace(data.value)"
+        [attr.aria-invalid]="!!analysis().error"
+        rows="11"
+        spellcheck="false"
+        aria-describedby="fit-hint"
+      ></textarea>
+      <div class="buttons">
+        <button type="button" (click)="file.click()">Open CSV</button>
+        <input
+          hidden
+          #file
+          id="fit-file"
+          type="file"
+          accept=".csv,.tsv,.txt"
+          (change)="load(file.files?.[0]); file.value = ''"
+        />
+        <button type="button" (click)="example()">Example</button>
+        <button type="button" (click)="replace('')">Clear</button>
+      </div>
+      @if (fileError()) {
+        <p role="alert">{{ fileError() }} The existing data is unchanged.</p>
+      }
+      @if (analysis().error) {
+        <p role="alert">{{ analysis().error }}</p>
+      }
+      <p class="note">
+        Use a narrow axial beam and exclude scattered light. Extra light reaching the detector can
+        make extinction look too low. This fit is independent of the prediction settings.
+      </p>
+    </div>
+    @if (analysis().fit; as result) {
+      <div class="analysis">
+        <p class="source" role="status">
+          {{ demo() ? 'Simulated example' : 'Entered data' }} ·
+          {{ result.rows.length }} measurements
+        </p>
+        <dl>
+          <div>
+            <dt>Extinction β</dt>
+            <dd id="fit-beta">{{ sig(result.beta, 4) }} m⁻¹</dd>
+          </div>
+          <div>
+            <dt>Standard error of β</dt>
+            <dd>
+              {{
+                result.standardError === null
+                  ? 'Unavailable'
+                  : sig(result.standardError, 3) + ' m⁻¹'
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>Signal error (RMSE)</dt>
+            <dd>{{ sig(100 * result.rmse) }} <small>percentage points</small></dd>
+          </div>
+        </dl>
+        <div class="buttons">
+          <button
+            type="button"
+            [attr.aria-pressed]="!residualMode()"
+            (click)="residualMode.set(false)"
+          >
+            Transmission
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="residualMode()"
+            (click)="residualMode.set(true)"
+          >
+            Residuals
+          </button>
+          <button type="button" (click)="save()">Save fit CSV</button>
+        </div>
+        <app-chart [view]="residualMode() ? result.residuals : result.transmission" />
+        @if (residualMode()) {
+          <p>
+            Above zero, more light arrived than predicted. A trend with length may indicate a
+            calibration error, extra scattered light or a changing medium.
+          </p>
+        } @else {
+          <p>
+            The circles show your readings. The fitted curve predicts
+            <strong>{{ sig(100 * result.rows.at(-1)!.predicted, 4) }}%</strong> transmission at the
+            longest path, {{ sig(result.rows.at(-1)!.length, 5) }} m.
+          </p>
+        }
+      </div>
+    } @else {
+      <p class="empty">
+        Enter at least two different lengths to see the fitted curve, uncertainty and residuals.
+      </p>
+    }
+  </div>
+  <details>
+    <summary>How the fit and uncertainty are calculated</summary>
+    <p>
+      For a homogeneous medium, Beer–Lambert predicts T = exp(−βL). Taking the negative natural
+      logarithm gives a straight line through the origin, −ln T = βL. Normalization sets the clear
+      transmission to 1.
+    </p>
+    <p>
+      Least squares gives β = max(0, −Σ Lᵢ ln Tᵢ / Σ Lᵢ²). Each measurement has equal weight on the
+      logarithmic scale. The standard error is √[Σ (ln Tᵢ + βLᵢ)² / ((n − 1) Σ Lᵢ²)]. It assumes
+      independent errors with equal variance in ln T and known lengths. At the β = 0 boundary this
+      uncertainty estimate is omitted. A zero estimate of uncertainty for a perfect fit only
+      describes the spread of these readings.
+    </p>
+    <p>
+      For the residual plot, subtract fitted transmission from measured transmission and multiply by
+      100. The root mean square error (RMSE) is the square root of the mean of the squared
+      residuals, in percentage points.
+    </p>
+  </details>
+</section>

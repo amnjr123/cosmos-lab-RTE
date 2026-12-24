@@ -1,0 +1,57 @@
+<form class="form" id="form" autocomplete="off" (submit)="$event.preventDefault()">
+  <div id="pick" class="pick">
+    @for (group of groups; track group.key) {
+      <button
+        type="button"
+        [attr.aria-pressed]="active() === group.key"
+        (click)="active.set(group.key)"
+      >
+        {{ group.tab }} {{ hasError(group.key) ? '!' : '' }}
+      </button>
+    }
+  </div>
+  @for (group of groups; track group.key) {
+    <fieldset [id]="'fs-' + group.key" [class.on]="active() === group.key">
+      <legend>{{ group.title }}</legend>
+      <details class="guide">
+        <summary>{{ group.intro }}</summary>
+        <p>{{ group.help }}</p>
+      </details>
+      @for (f of fields[group.key]; track f.key) {
+        @if (!f.visible || f.visible(experiment.values())) {
+          <app-parameter-field [field]="f" />
+        }
+      }
+      @if (group.key === 'gr') {
+        @if (preview(); as view) {
+          <div id="fx">
+            <svg
+              viewBox="0 0 330 105"
+              id="fx-svg"
+              role="img"
+              aria-label="Relative particle count by size, logarithmic horizontal axis"
+            >
+              <polyline
+                [attr.points]="view.points"
+                fill="none"
+                stroke="var(--beam)"
+                stroke-width="2"
+              />
+              <g font-size="12" fill="var(--soft)">
+                <text x="6" y="100">{{ view.first }}</text>
+                <text x="324" y="100" text-anchor="end">{{ view.last }}</text>
+              </g>
+            </svg>
+            <p class="derived">
+              Relative f(x) by {{ experiment.values().xis === 'r' ? 'radius' : 'diameter' }} in µm,
+              on a log scale.
+            </p>
+          </div>
+        }
+      }
+      @if (derived(); as values) {
+        <p class="derived">{{ values[group.key] }}</p>
+      }
+    </fieldset>
+  }
+</form>

@@ -1,0 +1,176 @@
+<article aria-labelledby="report-title">
+  <header>
+    <div>
+      <span class="overline">COSMOS LAB &nbsp; / &nbsp; Simulated results</span>
+      <h2 id="report-title">Detector power report</h2>
+      <p>Generated {{ current().timestamp | date: 'medium' }}</p>
+    </div>
+    <div class="screen">
+      <button class="primary" type="button" (click)="print()">Print / Save PDF</button>
+      <small>Choose “Save as PDF” in the print dialog.</small>
+    </div>
+  </header>
+
+  <div class="screen controls">
+    <p>
+      Pin the current result, change a parameter under “Predict the signal”, then return to compare.
+      You can keep up to {{ limit }} named setups in this browser.
+    </p>
+    <div>
+      <label for="pin-name">Setup name</label>
+      <input
+        id="pin-name"
+        #name
+        maxlength="48"
+        placeholder="Optional"
+        (keydown.enter)="pin(name)"
+        [disabled]="pins().length >= limit"
+      />
+      <button type="button" (click)="pin(name)" [disabled]="pins().length >= limit">
+        Pin current setup
+      </button>
+      <button type="button" (click)="navigate.emit('predict')">Edit parameters</button>
+    </div>
+    <p role="status">{{ message() }}</p>
+  </div>
+
+  <section>
+    <h3>Power reaching the detector</h3>
+    <div class="legend">
+      <span><i class="direct"></i> Direct</span>
+      <span><i class="scattered"></i> Scattered once</span>
+      <span>Each bar shows the sum on a shared linear scale.</span>
+    </div>
+    @for (row of rows(); track row.run.name) {
+      <div class="comparison-bar">
+        <b>{{ row.run.name }}</b>
+        <div class="track" aria-hidden="true">
+          <i class="direct" [style.width.%]="row.directWidth"></i>
+          <i class="scattered" [style.width.%]="row.scatteredWidth"></i>
+        </div>
+        <b>{{ row.sum }}</b>
+      </div>
+    }
+    <div class="scroll" tabindex="0" role="region" aria-label="Power and transmission comparison">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Setup</th>
+            <th scope="col">Direct</th>
+            <th scope="col">Scattered once</th>
+            <th scope="col">Total</th>
+            <th scope="col">Scattered share</th>
+            <th scope="col">Transmittance</th>
+            @if (pins().length) {
+              <th class="screen" scope="col">Pins</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.run.name; let first = $first) {
+            <tr>
+              <th scope="row">{{ row.run.name }}</th>
+              <td>
+                {{ row.direct }}<small>± {{ row.directError }}</small>
+              </td>
+              <td>
+                {{ row.scattered }}<small>± {{ row.scatteredError }}</small>
+              </td>
+              <td>
+                <b>{{ row.sum }}</b>
+              </td>
+              <td>{{ row.share }}</td>
+              <td>{{ row.transmission }}</td>
+              @if (pins().length) {
+                <td class="screen">
+                  @if (!first) {
+                    <button
+                      type="button"
+                      [attr.aria-label]="'Remove ' + row.run.name"
+                      (click)="remove(row.run)"
+                    >
+                      Remove
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Transmittance divides total power by the detector power for the same setup with a clear path.
+      A dash means the denominator is zero. The scattered share is the fraction of this calculated
+      total missed by Beer–Lambert alone.
+    </p>
+    <p>
+      Each ± value gives an approximate 95% numerical interval half-width (1.96 times the standard
+      error). It covers sampling variability. Input uncertainty and light scattered more than once
+      can also affect the result.
+    </p>
+  </section>
+
+  <section class="conditions">
+    <h3>Model and limits</h3>
+    <p>
+      The prediction adds direct light and light scattered once in a uniform layer. It assumes
+      steady, monochromatic, unpolarised light and independent scattering. The detector accepts rays
+      inside its field of view. Higher scattering orders, thermal emission, walls and reflection at
+      windows are excluded.
+    </p>
+    <p>
+      For a ray crossing a distance ℓ in the layer, the direct fraction is e<sup>−βℓ</sup>.
+      Extinction β combines absorption and scattering. Optical depth τ equals β times the layer
+      thickness. Albedo ω gives the chance of scattering at an interaction. The mean cosine g
+      describes how strongly scattering favours the forward direction.
+    </p>
+    <p>
+      Reference geometry and equations from
+      <a href="https://doi.org/10.1016/j.jqsrt.2025.109760"
+        >Nejjari et al., JQSRT 350, 109760 (2026)</a
+      >.
+    </p>
+  </section>
+
+  @for (row of rows(); track row.run.name; let first = $first) {
+    <section class="configuration">
+      <h3>{{ row.run.name }}</h3>
+      @if (!first) {
+        <small>Pinned {{ row.run.timestamp | date: 'medium' }}</small>
+      }
+      <div class="summary">
+        <span
+          >Optical depth τ <b>{{ sig(row.run.tau, 5) }}</b></span
+        >
+        <span
+          >Extinction β <b>{{ sig(row.run.beta, 5) }} m⁻¹</b></span
+        >
+        <span
+          >Albedo ω <b>{{ sig(row.run.albedo, 5) }}</b></span
+        >
+        <span
+          >Asymmetry g <b>{{ sig(row.run.g, 5) }}</b></span
+        >
+      </div>
+      @for (note of row.run.notes; track $index) {
+        <p>{{ note }}</p>
+      }
+      <div class="parameters">
+        @for (group of row.run.sections; track group.name) {
+          <div>
+            <h4>{{ group.name }}</h4>
+            <dl>
+              @for (entry of group.entries; track $index) {
+                <div>
+                  <dt>{{ entry.label }}</dt>
+                  <dd>{{ entry.value }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</article>

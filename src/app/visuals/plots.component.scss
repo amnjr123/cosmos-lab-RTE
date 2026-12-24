@@ -1,0 +1,74 @@
+app-plots {
+  display: block;
+  .plot-help {
+    color: var(--soft);
+    margin: 8px 0 18px;
+    font-size: 15px;
+    max-width: 90ch;
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .plot-empty {
+    height: 330px;
+    display: grid;
+    place-items: center;
+    color: var(--soft);
+    background: var(--deep);
+  }
+  .plot [role='alert'] {
+    color: var(--bad);
+  }
+  .plots {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 26px;
+  }
+  .plot {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .bar select {
+    text-overflow: ellipsis;
+    flex: 1 1 130px;
+    min-height: 40px;
+  }
+  .bar.xy span {
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .bar.xy.off {
+    visibility: hidden;
+  }
+  @media (max-width: 1180px) {
+    .bar.xy.off {
+      display: none;
+    }
+  }
+  .bar button {
+    min-height: 40px;
+    padding: 0 11px;
+  }
+  .bar button[aria-pressed='true'] {
+    background: #33414a;
+    border-color: #6b7d87;
+  }
+  .cap {
+    font-size: 14.5px;
+    color: var(--soft);
+    max-width: 75ch;
+  }
+  @media (max-width: 1180px) {
+    .plots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,94 @@
+<h2>Explore the signal</h2>
+<p class="plot-help">
+  Vary one setting to see how it changes the signal. Hover or tap to read a point. Choose
+  <strong>Hold</strong> before editing the setup to keep the current curves as dashed lines.
+  <strong>Log</strong> shows ratios on the vertical axis and leaves out zero values. Use
+  <strong>Table</strong> to read exact coordinates.
+</p>
+<div class="plots" id="plots">
+  @for (p of settings(); track $index; let i = $index) {
+    @let view = views()[i];
+    <section class="plot" [attr.aria-label]="'Plot ' + (i + 1)">
+      <div class="bar">
+        <select
+          [title]="kinds[p.v]"
+          [id]="'p' + i + '-v'"
+          aria-label="What to plot"
+          #kind
+          (change)="change(i, { v: kind.value })"
+        >
+          @for (key of availableKinds(); track key) {
+            <option [value]="key" [selected]="key === p.v">{{ kinds[key] }}</option>
+          }
+        </select>
+        @if (
+          p.v !== 'polar' &&
+          p.v !== 'sizes' &&
+          !(p.v === 'sweep' && ['omega', 'g', 'short'].includes(p.y))
+        ) {
+          <button
+            type="button"
+            [id]="'p' + i + '-log'"
+            [attr.aria-pressed]="p.log"
+            (click)="change(i, { log: !p.log })"
+          >
+            Log
+          </button>
+        }
+        <button
+          type="button"
+          [id]="'p' + i + '-hold'"
+          [disabled]="!view"
+          [attr.aria-pressed]="!!view?.held"
+          (click)="toggleHold(i)"
+        >
+          {{ view?.held ? 'Release' : 'Hold' }}
+        </button>
+        <button
+          type="button"
+          [id]="'p' + i + '-tab'"
+          [attr.aria-pressed]="p.tab"
+          (click)="change(i, { tab: !p.tab })"
+        >
+          Table
+        </button>
+      </div>
+      <div class="bar xy" [class.off]="p.v !== 'sweep'">
+        <select
+          [title]="quantities[p.y]"
+          [id]="'p' + i + '-y'"
+          aria-label="Quantity"
+          #y
+          (change)="change(i, { y: y.value })"
+        >
+          @for (key of availableQuantities(p.x); track key) {
+            <option [value]="key" [selected]="key === p.y">{{ quantities[key] }}</option>
+          }
+        </select>
+        <span>against</span>
+        <select
+          [id]="'p' + i + '-x'"
+          aria-label="Parameter to vary"
+          #x
+          (change)="change(i, { x: x.value })"
+        >
+          @for (key of axes(); track key) {
+            <option [value]="key" [selected]="key === p.x">{{ horizontalAxes[key][0] }}</option>
+          }
+        </select>
+      </div>
+      @if (view) {
+        <app-chart [id]="'p' + i + '-c'" [view]="view" [table]="p.tab" />
+        <p class="cap" [id]="'p' + i + '-n'">{{ view.cap }}</p>
+      } @else if (errors()[p.x] && p.v === 'sweep') {
+        <div role="alert">
+          {{ errors()[p.x] }} <button type="button" (click)="retry()">Retry</button>
+        </div>
+      } @else {
+        <div class="plot-empty">
+          {{ context() ? 'Calculating this plot…' : 'Waiting for a valid setup…' }}
+        </div>
+      }
+    </section>
+  }
+</div>

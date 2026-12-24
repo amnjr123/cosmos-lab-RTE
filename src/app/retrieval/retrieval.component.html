@@ -1,0 +1,90 @@
+<section class="ret" id="v-retrieve">
+  <h2>Extinction from a measured signal</h2>
+  <p>
+    How strongly does this cloud weaken light? Divide the measured signal by the clear signal after
+    subtracting the dark reading from both. Enter the resulting fraction below. For example, 0.45
+    means 45% of the clear signal reached the detector.
+  </p>
+  <details class="guide">
+    <summary>How the two estimates differ</summary>
+    <p>
+      Beer–Lambert treats all detected light as direct. The correction allows for photons redirected
+      toward the detector once. Both estimates use the geometry and cloud thickness you set. The
+      correction also uses albedo and phase function. The model varies optical depth from 0 to 14,
+      ignoring the extinction entered for prediction.
+    </p>
+    <p>
+      Extinction β = τ / H is measured per metre. A larger value means faster attenuation.
+      Uncertainties combine the effects of transmission and thickness in quadrature.
+    </p>
+  </details>
+  <div class="cols" id="ret-form">
+    @for (f of fields; track f.key) {
+      <app-parameter-field [field]="f" />
+    }
+  </div>
+  @if (result(); as result) {
+    <div class="big" id="ret-out" aria-live="polite">
+      <div>
+        <span>Beer–Lambert</span><b>{{ result.direct?.value ?? 'Not available' }}</b
+        ><span>{{ result.direct?.detail }}</span>
+      </div>
+      <div>
+        <span>Corrected for light scattered once</span
+        ><b>{{ result.corrected?.value ?? 'Not available' }}</b
+        ><span>{{ result.corrected?.detail }}</span>
+      </div>
+      @if (result.bias) {
+        <div>
+          <span>Beer–Lambert bias</span><b>{{ result.bias }}</b
+          ><span>at least</span>
+        </div>
+      }
+    </div>
+  }
+  <p id="ret-note" role="status">{{ problem() || result()?.note }}</p>
+  <div
+    class="drop"
+    id="drop"
+    [class.over]="over()"
+    (dragover)="$event.preventDefault(); over.set(true)"
+    (dragleave)="over.set(false)"
+    (drop)="drop($event)"
+  >
+    <h3>Time series</h3>
+    <p>
+      Paste two columns or drop a file here. Put time first and the raw signal second, in the same
+      units as the clear and dark readings. Use a comma, semicolon, tab or space between values.
+    </p>
+    <textarea
+      #area
+      id="series"
+      rows="5"
+      aria-label="Time series data"
+      placeholder="0, 4.92&#10;1, 4.80"
+      [value]="experiment.series()"
+      (input)="setSeries(area.value)"
+    ></textarea>
+    <div class="bar">
+      <button (click)="file.click()">Choose a CSV file</button
+      ><input
+        hidden
+        type="file"
+        id="file"
+        #file
+        accept=".csv,.txt,.tsv,text/csv,text/plain"
+        (change)="read(file.files?.[0]); file.value = ''"
+      />
+      <button id="demo" [disabled]="!!problem()" (click)="loadExample()">
+        Load simulated example
+      </button>
+      <button id="clear" (click)="setSeries('')">Clear</button>
+    </div>
+    <p id="series-note" role="status">
+      {{ readError() || series()?.note }} {{ experiment.demo() ? 'Simulated data.' : '' }}
+    </p>
+  </div>
+  @if (series()?.view; as view) {
+    <div class="plot" id="ret-plot"><app-chart [view]="view" /></div>
+  }
+</section>
